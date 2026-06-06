@@ -28,23 +28,37 @@ if(WITH_ELOQSQL)
     add_compile_definitions(ELOQ_MODULE_ELOQSQL)
 endif()
 
+# EloqDB (lintao-mod): the umbrella points the engines and the shared core at the umbrella's own
+# checkouts (projects/<engine>, dependencies/data_substrate) via -D*_DIR, so eloquentdb needs no
+# in-tree submodules and no directory symlinks. Defaults keep the in-tree paths for a standalone
+# build. Out-of-tree add_subdirectory needs an explicit binary dir (2nd arg).
+if(NOT DATA_SUBSTRATE_DIR)
+    set(DATA_SUBSTRATE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/data_substrate)
+endif()
+if(NOT ELOQKV_DIR)
+    set(ELOQKV_DIR ${CMAKE_CURRENT_SOURCE_DIR}/eloqkv)
+endif()
+if(NOT ELOQSQL_DIR)
+    set(ELOQSQL_DIR ${CMAKE_CURRENT_SOURCE_DIR}/eloqsql)
+endif()
+
 # Build order:
 # 1. Build data_substrate first (shared by all engines)
 message(STATUS "Building data_substrate...")
-add_subdirectory(data_substrate)
+add_subdirectory(${DATA_SUBSTRATE_DIR} data_substrate)
 
 # 2. Build eloqkv as library if enabled
 if(WITH_ELOQKV)
     message(STATUS "Building eloqkv as library...")
     set(BUILD_ELOQKV_AS_LIBRARY ON CACHE BOOL "Build eloqkv as library" FORCE)
-    add_subdirectory(eloqkv)
+    add_subdirectory(${ELOQKV_DIR} eloqkv)
 endif()
 
 # 3. Build eloqsql as library if enabled
 if(WITH_ELOQSQL)
     message(STATUS "Building eloqsql as library...")
     set(BUILD_ELOQSQL_AS_LIBRARY ON CACHE BOOL "Build eloqsql as library" FORCE)
-    add_subdirectory(eloqsql)
+    add_subdirectory(${ELOQSQL_DIR} eloqsql)
 endif()
 
 # 4. Build EloqDB binary
